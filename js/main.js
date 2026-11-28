@@ -210,7 +210,7 @@ async function handleTabClick(townName) {
 // = Supprimer un onglet =
 // supprime la ville du localStorage et l'onglet correspondant
 // la suppresion d'un onglet affiche les données de la première ville du localStorage
-// la suppression du dernier onglet, renvoie l'écran de bienvenue
+// la suppression du dernier onglet, affiche la première ville restante, ou la carte selon la permission
 async function deleteTownTab(townName) {
     removeFromLocalStorage(townName);
     let tab = findTab(townName);
@@ -219,24 +219,10 @@ async function deleteTownTab(townName) {
     };
 
     removeTab(tab);
+
+    // si l'onglet supprimé était actif : première ville restante, ou carte d'état s'il n'en reste aucune
     if (tab.classList.contains("active")) {
-        let storedTowns = importLocalStorage();
-        let firstTown = storedTowns[0];
-        if (storedTowns.length !== 0) {
-            try {
-                await loadCity(firstTown);
-                setActiveTab(findTab(firstTown));
-            } catch(error) {
-                showRequestError(error);
-            };
-        } else {
-            let permissionResult = await getPermissionStatus();
-            if (permissionResult === "denied") {
-                renderBlockedCard(false);
-            } else {
-                renderWelcomeCard(loadGeolocation, false);
-            };
-        };
+        await showStartScreen();
     };
 };
 
@@ -306,44 +292,55 @@ function handleGeolocationError(error) {
             alert("Problème avec la géolocalisation");
             break;
     };
+    // après l'alerte : première ville enregistrée, ou carte selon la permission relue
+    showStartScreen();
 };
+
 
 // = Gestion des requêtes et de l'affichage selon les autorisations =
 async function initGeolocation() {
     // obtenir le statut d'autorisation
     let permission = await getPermissionStatus();
 
-    // gérer les actions selon l'autorisation donnée
-    switch (permission) {
-        // autorisé
-        // si autorisé, évite d'avoir une pop-up de demande d'autorisation
-        // lors de la prochaine visite, la météo sera chargée directement sans pop-up
-        case "granted":
-            loadGeolocation();
-            break;
+    if (permission === "granted") {
+        // autorisé : la météo de la position est chargée directement, sans pop-up
+        // en cas d'échec, handleGeolocationError affiche l'écran de départ
+        loadGeolocation();
+    } else {
+        // prompt, denied ou unavailable : première ville enregistrée, ou carte d'état
+        showStartScreen();
+    };
+};
 
-        // statut par défaut
-        // bouton d'activation présent
-        // le clic sur le bouton entraîne le chargement de la météo correspondante et le navigateur fait passer le statut de prompt -> granted (temporaire ou tout le temps selon choix utilisateur)
-        // si l'utilisateur refuse d'activer sa localisation après avoir cliqué, le bouton reste; un refus mémorisé donnera denied à la prochaine visite
-        case "prompt":
-            renderWelcomeCard(loadGeolocation, hasSavedTowns());
-            break;
+// = Afficher l'écran de départ quand la météo de la position n'est pas utilisée =
+// s'il y a des onglets : météo du premier onglet
+// sinon : carte d'état selon le statut de la permission
+// utilisée au démarrage, après un échec de géolocalisation et après la suppression de l'onglet actif
+async function showStartScreen() {
+    // des villes sont enregistrées : afficher la première
+    if (hasSavedTowns()) {
+        let firstTown = importLocalStorage()[0];
+        try {
+            await loadCity(firstTown);
+            setActiveTab(findTab(firstTown));
+        } catch(error) {
+            showRequestError(error);
+        };
+        return;
+    };
 
-        // refus
-        // l'utilisateur devra utiliser la barre de recherche
-        case "denied":
-            renderBlockedCard(hasSavedTowns());
-            break;
-
-        // gestion des navigateurs qui ne proposent pas la géolocalisation (ex: Safari)
-        case "unavailable":
-            alert ("Géolocalisation indisponible. Veuillez utiliser la barre de recherche");
-            break;
-
-        default:
-            alert("Problème avec la géolocalisation. Veuillez utiliser la barre de recherche");
-            break;
+    // aucune ville enregistrée : carte selon la permission
+    // la permission est relue à chaque appel, car elle peut avoir changé (refus mémorisé après un clic)
+    let permission = await getPermissionStatus();
+    if (permission === "denied") {
+        // refus : l'utilisateur devra utiliser la barre de recherche ou débloquer la localisation
+        renderBlockedCard();
+    } else if (permission === "unavailable") {
+        // navigateur sans géolocalisation (ex: Safari) : le bouton de la carte Bienvenue ne pourrait pas fonctionner
+        alert("Géolocalisation indisponible. Veuillez utiliser la barre de recherche");
+    } else {
+        // prompt, ou autorisé mais position impossible à obtenir : le bouton relance la demande
+        renderWelcomeCard(loadGeolocation);
     };
 };
 

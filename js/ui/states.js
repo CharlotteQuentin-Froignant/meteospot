@@ -31,7 +31,7 @@ function createStateCard(stateParameters) {
     stateCardText.textContent = stateParameters["stateText"];
     stateCard.appendChild(stateCardText);
 
-    // création d'un bouton uniquement si stateButtonTest est présent
+    // création d'un bouton uniquement si stateButtonText est présent
     if (stateParameters["stateButtonText"]) {
         let stateCardButton = document.createElement("button");
         stateCardButton.className = "state-button";
@@ -44,7 +44,7 @@ function createStateCard(stateParameters) {
 
 // == Etat : API Indisponible ==
 export function downAPI (lastData, onRetry) {
-    // Supprimer les cartes d'états et de météo déjà présentes et le bouton de localisation
+    // Supprimer les cartes d'états et de météo déjà présentes
     clearMainContent();
 
     // Créer la carte d'état
@@ -54,7 +54,7 @@ export function downAPI (lastData, onRetry) {
         "stateRole" : "alert",
         "stateIcon" : "assets/icons/static/unavailable.svg",
         "stateTitle" : "Météo indisponible",
-        "stateText" : "Impossible de récupérer les données météo pour le moment. Vérifiez votre connexion, puis réessayer.",
+        "stateText" : "Impossible de récupérer les données météo pour le moment. Vérifiez votre connexion, puis réessayez.",
         "stateButtonText" : "Réessayer",
     };
 
@@ -102,23 +102,17 @@ export function downAPI (lastData, onRetry) {
 
 
 // == Etat : Bienvenue (prompt) ==
-export function renderWelcomeCard(onActivate, hasTabs) {
+export function renderWelcomeCard(onActivate) {
     // vider le contenu existant
     clearMainContent();
 
-    // paramètre pour la création de la carte d'état bienvenue
-    let stateText;
-    if (hasTabs) {
-        stateText = "Autorisez la localisation, recherchez une ville, ou choisissez un de vos onglets pour afficher la météo."
-    } else {
-        stateText = "Autorisez la localisation pour voir la météo de votre ville, ou recherchez-en une pour commencer";
-    };
+    // paramètres pour la création de la carte d'état bienvenue
     let stateParameters = {
         "stateType" : "info",
         "stateRole" : "status",
         "stateIcon" : "assets/icons/static/geolocation-off.svg",
         "stateTitle" : "Bienvenue",
-        "stateText" : stateText,
+        "stateText" : "Autorisez la localisation pour voir la météo de votre ville, ou recherchez-en une pour commencer.",
         "stateButtonText" : "Autoriser la localisation",
     };
 
@@ -138,24 +132,17 @@ export function renderWelcomeCard(onActivate, hasTabs) {
 
 
 // == Etat : Localisation bloquée (denied) ==
-export function renderBlockedCard(hasTabs) {
+export function renderBlockedCard() {
     // vider le contenu existant
     clearMainContent();
 
-    // paramètre pour la création de la carte d'état bienvenue
-    let stateText;
-    if (hasTabs) {
-        stateText = "Autorisez la localisation depuis la barre d'adresse du navigateur, recherchez une ville, ou choisissez un de vos onglets pour afficher la météo.";
-    } else {
-        stateText = "Autorisez la localisation depuis la barre d'adresse du navigateur, ou recherchez une ville pour afficher la météo.";
-    };
-
+    // paramètres pour la création de la carte localisation bloquée
     let stateParameters = {
         "stateType" : "info",
         "stateRole" : "status",
         "stateIcon" : "assets/icons/static/geolocation-off.svg",
         "stateTitle" : "Localisation désactivée",
-        "stateText" : stateText,
+        "stateText" : "Autorisez la localisation depuis la barre d'adresse du navigateur, ou recherchez une ville pour afficher la météo.",
     };
 
     let blockedCard = createStateCard(stateParameters);
