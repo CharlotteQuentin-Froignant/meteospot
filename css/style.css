@@ -131,32 +131,32 @@
     [data-temp-palette="tres-froid"]{
         --temp-bg: #CEF2F7;
         --temp-accent: #4FD1E8;
-        --temp-num: #2F98A8;
+        --temp-num: #1E6E7A;
     }
     [data-temp-palette="froid"]{
         --temp-bg: #CFE4FA;
         --temp-accent: #1387CC;
-        --temp-num: #0078BC;
+        --temp-num: #0A5C8F;
     }
     [data-temp-palette="frais"]{
         --temp-bg: #D9EEDE;
         --temp-accent: #3AA898;
-        --temp-num: #258F80;
+        --temp-num: #1A6B60;
     }
     [data-temp-palette="doux"]{
         --temp-bg: #EEE2BE;
         --temp-accent: #D9A62E;
-        --temp-num: #BD810A;
+        --temp-num: #8F6008;
     }
     [data-temp-palette="chaud"]{
         --temp-bg: #F6E4CB;
         --temp-accent: #F18432;
-        --temp-num: #CB6710;
+        --temp-num: #9C4F0C;
     }
     [data-temp-palette="tres-chaud"]{
         --temp-bg: #F5D6B8;
         --temp-accent: #E63946;
-        --temp-num: #E63946;
+        --temp-num: #B5252F;
     }
     [data-temp-palette="extreme"]{
         --temp-bg: #EAD7E0;
