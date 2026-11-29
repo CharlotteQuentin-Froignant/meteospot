@@ -103,8 +103,6 @@ Quelques textes en SVG restent écrits en dur plutôt que de reprendre les token
 
 Les onglets et le nom du jour utilisent `text-transform: capitalize`. La description météo (`.main-weather`), elle, ne met en majuscule que sa première lettre, via `::first-letter { text-transform: uppercase; }` — ce n'est pas un `capitalize`.
 
-`font-weight: 700` apparaît à deux endroits sans qu'aucun `@font-face` ne charge cette graisse : sur `.curve-temp--strong` (Newsreader, température courante sur la courbe) et sur `.curve-hour--now` (Manrope, hérité de `.curve-hour` pour l'heure courante). Le navigateur fabrique donc un faux gras dans les deux polices à ces deux endroits, pas seulement dans Newsreader.
-
 ## Espacements, rayons et ombres
 
 | Variable | Valeur | Usage |
@@ -140,9 +138,9 @@ Les cartes et les contrôles portent une ombre douce :
 
 **Onglets des villes.** Les onglets défilent horizontalement sur une seule ligne, avec une barre de défilement masquée visuellement mais toujours parcourable (à la souris, au doigt ou au clavier). Chaque onglet a `min-height: 30px` (au-delà du minimum WCAG 2.2 de 24px), un texte en `--font-size-sm`, et ne rétrécit pas (`flex-shrink: 0`). L'onglet actif est souligné de 2 px en `--temp-accent`.
 
-**Carte météo principale.** Transparente, sans fond propre : elle laisse voir le dégradé de la page. Elle comprend le nom de la ville, la température (en `--temp-num`), le texte secondaire (ressenti et description) et l'icône animée, puis humidité / pluie / vent sous un séparateur `--line`. Le ressenti n'a pas de tiret ajouté par le CSS : `.main-temperature-felt::before` est explicitement neutralisé (`content: none`).
+**Carte météo principale.** Transparente, sans fond propre : elle laisse voir le dégradé de la page. Elle comprend le nom de la ville, la température (en `--temp-num`), le texte secondaire (ressenti et description) et l'icône animée, puis humidité / pluie / vent sous un séparateur `--line`.
 
-**Arc solaire.** SVG injecté par JavaScript. De jour, l'arc est en pointillés `--text-secondary` à 28 % d'opacité, avec un soleil et un halo en `--sun`, et des rayons de progression en `#FFC233`. De nuit (`.night-mode`), les teintes deviennent violettes et les textes de lever/coucher ainsi que les rayons de progression sont masqués (`display: none`). Le CSS ne masque en revanche pas explicitement `.current-label` (l'heure courante) : à vérifier dans le rendu réel si elle reste affichée la nuit en plus du « zzz », ce point ne peut pas être tranché avec le CSS seul.
+**Arc solaire.** SVG injecté par JavaScript. De jour, l'arc est en pointillés `--text-secondary` à 28 % d'opacité, avec un soleil et un halo en `--sun`, et des rayons de progression en `#FFC233`. De nuit (`.night-mode`), les teintes deviennent violettes et les textes de lever/coucher ainsi que les rayons de progression sont masqués (`display: none`).
 
 **Prévisions horaires.** La courbe des 24 heures vit dans une carte (`.hourly-curve`, `--radius-card`, `--shadow-card`) dont le fond mélange `--temp-bg` à 70 % et `--surface` à 30 % via `color-mix()` (repli : `--neutral-base` uni pour les navigateurs qui ne le supportent pas).
 
@@ -175,7 +173,7 @@ Une icône qui porte une information a un `alt` descriptif, une icône décorati
 
 La mise en page garde une colonne unique centrée jusqu'à 768px de large. Le seul point de rupture encore actif dans `style.css` est `max-width: 349px`, qui réduit légèrement la taille des icônes et du texte des prévisions sur 4 jours. Au-dessus, les éléments clés (icône météo, température principale, valeurs secondaires) s'adaptent en continu via `clamp()` plutôt que par un second palier fixe.
 
-Une disposition tablette et desktop a été conçue (deux colonnes sur desktop, séparateur vertical, carte météo pleine hauteur, prévisions horaires et 4 jours empilées à droite) mais reste au stade de maquette.
+Une disposition tablette et desktop a été conçue (deux colonnes sur desktop, séparateur vertical, carte météo pleine hauteur, prévisions horaires et 4 jours empilées à droite) mais reste au stade de maquette pour le moment.
 
 ## Accessibilité
 
