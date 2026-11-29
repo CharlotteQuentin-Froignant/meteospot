@@ -6,9 +6,9 @@ MétéoSpot est une application météo mobile-first, développée en HTML, CSS 
 
 **Site en ligne :** https://charlottequentin-froignant.github.io/meteospot/
 
-![vue d'ensemble de toute l'application et de chaque palier de température, 10 novembre 2026](docs/apercu.png)
+![vue d'ensemble de toute l'application et de chaque palier de température, 29 novembre 2026](docs/apercu.png)
 
-*Vue d'ensemble de l'application et de chaque palier de température au 10 novembre 2026*
+*Vue d'ensemble de l'application et de chaque palier de température au 29 novembre 2026*
 
 ---
 
@@ -22,6 +22,7 @@ MétéoSpot est une application météo mobile-first, développée en HTML, CSS 
 - Onglets des villes recherchées conservés dans le navigateur
 - Palette de couleurs qui varie selon la température
 - Gestion des états : bienvenue, localisation désactivée, erreur de l'API
+- Ecran de chargement (squelette) quand connexion lente
 
 ---
 
@@ -48,7 +49,7 @@ Ce travail est réalisé en dehors des heures de formation, avec une disponibili
 meteospot/
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml          # tests unitaires puis déploiement sur GitHub Pages
+│       └── deploy.yml          # tests unitaires puis déploiement sur GitHub Pages à chaque tag v*
 ├── index.html                  # page affichée
 ├── css/
 │   └── style.css               # mise en forme
@@ -58,7 +59,7 @@ meteospot/
 │   ├── ui.js                   # point d'entrée de l'interface : ré-exporte les fonctions de js/ui/
 │   ├── ui/                     # affichage : création et modification des éléments de la page (DOM)
 │   │   ├── weather.js          # météo actuelle, prévisions par heures et par jours
-│   │   ├── solar-bow.js        # génération du svg de l'arc solaire
+│   │   ├── solar-bow.js        # génération du SVG de l'arc solaire
 │   │   ├── tabs.js             # onglets des villes
 │   │   ├── states.js           # cartes d'état (bienvenue, chargement, localisation bloquée, API indisponible)
 │   │   ├── clear.js            # suppression de cartes
@@ -82,7 +83,7 @@ meteospot/
 │   ├── design/
 │   │   ├── process.md          # historique de la conception (maquettes anciennes)
 │   │   ├── design-system.md    # référence actuelle (palette, typographie, icônes)
-│   │   └── archive/            # ancienne version du design system
+│   │   └── archive/            # anciennes versions du design system
 │   └── progress/               # journal de progression en captures
 ├── package.json
 ├── LICENSE
@@ -127,14 +128,16 @@ Le lancement des tests unitaires s'effectue par la ligne de commande `npm test`.
 
 ## Déploiement
 
-Le site est publié sur GitHub Pages grâce à un workflow GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)), lancé à chaque push sur la branche `main` ou manuellement.
+Le site est publié sur GitHub Pages grâce à un workflow GitHub Actions (.github/workflows/deploy.yml).
 
-Le workflow se déroule en deux étapes :
+- Push sur `main` : seuls les tests sont lancés (npm test). Rien n'est publié.
+- Tag v* (par exemple v1.2.0) : les tests sont lancés, puis le site est publié. Avant de publier, le workflow vérifie que le commit du tag appartient bien à main.
 
-- **Tests** : installation de Node 24, puis `npm test`. Si un test échoue, rien n'est déployé ;
-- **Déploiement** : seuls `index.html`, `css/`, `js/`, `assets/` et `partials/` sont copiés dans le dossier publié. La documentation, les tests et les autres fichiers du dépôt restent hors ligne.
+Pour publier une version : pousser `main`, attendre que les tests passent, puis créer et pousser un tag annoté sur le dernier commit de `main` (`git tag -a vX.Y.Z -m "..."`, puis `git push origin vX.Y.Z`). Pour republier une version précédente, relancer l'exécution du tag correspondant depuis l'onglet Actions.
 
-La clé d'API n'est jamais versionnée : `js/config.js` est généré pendant le déploiement à partir d'un secret du dépôt (`OPENWEATHER_API_KEY`).
+Seuls `index.html`, `css/`, `js/`, `assets/` et `partials/` sont copiés dans le dossier publié. La documentation, les tests et config.example.js restent hors ligne.
+
+La clé d'API n'est jamais versionnée : `js/config.js` est généré pendant le déploiement à partir d'un secret du dépôt (OPENWEATHER_API_KEY).
 
 ---
 
@@ -143,7 +146,7 @@ La clé d'API n'est jamais versionnée : `js/config.js` est généré pendant le
 Travaillant seule et avec une disponibilité réduite, je n'ai pas retenu la notion de sprint, mais j'ai plutôt adapté deux outils agiles à mon contexte :
 
 - Backlog priorisé sur GitHub Projects, avec un rétroplanning par ticket (date de début/fin propre à chaque tâche) ([voir le projet](https://github.com/users/CharlotteQuentin-Froignant/projects/1)).
-- Priorisation MoSCoW pour trancher ce qui est indispensable de ce qui est accessoire. Etablie au départ du projet, avec l'état d'avancement au 10 novembre 2026.
+- Priorisation MoSCoW pour trancher ce qui est indispensable de ce qui est accessoire. Etablie au départ du projet, avec l'état d'avancement au 29 novembre 2026.
 
 <details>
 <summary>Voir le détail du MoSCoW</summary>
@@ -164,7 +167,7 @@ Travaillant seule et avec une disponibilité réduite, je n'ai pas retenu la not
 | Arc lever/coucher du soleil | Fait |
 | Icônes météo cohérentes et distinctes selon les conditions | Fait |
 | Géolocalisation | Fait |
-| Gestion des états (erreur API, bienvenue, localisation désactivée) | Fait |
+| Gestion des états (erreur API, bienvenue, localisation désactivée, chargement) | Fait |
 | Prévisions sur 4 jours | Fait |
 | Palette dynamique selon la température | Fait |
 | Informations légales et attribution OpenWeather | Fait |
@@ -192,12 +195,17 @@ Travaillant seule et avec une disponibilité réduite, je n'ai pas retenu la not
 
 ## Design
 
-La maquette a été conçue par itérations successives avec l'aide de l'IA, sans passer par Figma. La direction de départ, de type dashboard bleu en glassmorphism m'a semblé trop générique. Je l'ai donc retravaillée vers une identité plus sobre : fond clair, typographies Newsreader et Manrope, palette de couleurs évolutive.
+La maquette a été conçue par itérations successives avec l'aide de l'IA, sans passer par Figma. La direction de départ, de type dashboard bleu en glassmorphism, m'a semblé trop générique. Je l'ai donc retravaillée vers une identité plus sobre, avec les typographies Newsreader et Manrope et une palette de couleurs qui évolue selon la température.
 
-Le détail du processus de conception est décrit dans [docs/design/process.md](docs/design/process.md). Ce document est historique, car le design et l'esthétique ont évolué au cours du projet et les maquettes qu'il présente ne correspondent plus à l'application.
-La référence actuelle (couleurs, typographie, icônes) est résumée dans le fichier [docs/design/design-system.md](docs/design/design-system.md).
+L'application se distingue par un arc qui représente la trajectoire du soleil entre le lever et le coucher du soleil. La nuit, le soleil reste en position fixe au centre de l'arc et l'heure du prochain lever est indiquée. De même, la couleur du fond de la page et celle du chiffre de la température varient selon la température affichée, afin de donner une indication visuelle immédiate du ressenti climatique.
 
-L'application se distingue par un arc qui représente la trajectoire du soleil entre le lever et le coucher du soleil. La nuit, le soleil reste en position fixe au centre de l'arc et l'heure du prochain lever est indiquée. Egalement, la couleur du fond de la carte météo, de sa bordure et du chiffre de la température varie selon la température affichée, afin de donner une indication visuelle immédiate du ressenti climatique.
+Une refonte visuelle a ensuite fait évoluer le rendu. La couleur de la température teinte désormais le fond de la page entière plutôt que la seule carte, et la carte météo n'a plus de bordure afin d'avoir une hiérarchie plus claire et une continuité visuelle sur toute l'application. Les prévisions des prochaines heures, qui défilaient auparavant sous forme de cartes en carrousel, prennent la forme d'une courbe de température avec les plages de nuit et la probabilité de précipitations.
+
+Trois documents retracent cette évolution :
+
+- [docs/design/design-system.md](docs/design/design-system.md) : la référence actuelle (couleurs, typographie, icônes), à jour après la refonte ;
+- [docs/design/archive/](docs/design/archive/) : le design system initial et celui de la première version, conservés pour l'historique ;
+- [docs/design/process.md](docs/design/process.md) : le processus de conception initial. Ce document est historique, car les maquettes qu'il présente ne correspondent plus à l'application.
 
 ---
 
@@ -206,6 +214,10 @@ L'application se distingue par un arc qui représente la trajectoire du soleil e
 J'ai eu recours à l'IA (Claude, Anthropic) tout au long du projet, comme un "tuteur" pour comprendre de nouvelles notions, diagnostiquer et résoudre des bugs, ou comparer des options de conception. Certaines solutions m'ont été proposées par l'IA, le plus souvent avec une explication ligne par ligne afin de pouvoir bien comprendre ce que fait le code (et pourquoi) et savoir l'expliquer.
 
 L'IA a également été utilisée pour le rendu visuel des maquettes, la création des icônes et des tests unitaires de la palette des couleurs ; ainsi que pour une grande partie de la documentation, afin d'accélérer le processus d'écriture. Toute la documentation a été relue, complétée et modifiée par mes soins avant intégration.
+
+Afin d'accélérer le processus de refonte visuelle, l'IA a été utilisée pour créer la courbe des prochaines heures et pour intégrer les modifications du CSS.
+
+Enfin, l'IA a été utilisée pour la mise en place et la configuration du fichier de déploiement.
 
 ---
 
