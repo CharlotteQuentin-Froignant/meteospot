@@ -46,7 +46,7 @@ function showWeather(data, hourlyForecastData){
     // enregistrement du nom de la ville dans le localStorage si la limite n'est pas atteinte
     let storageResult = saveToLocalStorage(townName,TAB_LIMIT);
     if (storageResult === "limit") {
-        alert("Limite d'onglets atteinte. Votre recherche s'affichera mais ne disposera pas d'un onglet comme raccourci. Supprimez des onglets pour enregistrer des nouvelles villes");
+        alert("Limite d'onglets atteinte. Votre recherche s'affichera mais ne disposera pas d'un onglet comme raccourci. Supprimez des onglets par appui long pour enregistrer de nouvelles villes.");
 
         // lorsque la limite est atteinte, la ville recherchée ne disposera pas d'onglet mais sa météo sera affichée, il faut donc désactiver le dernier onglet actif pour ne pas tromper l'utilisateur sur la ville affichée
         // utilisation de null pour désactiver l'ancien onglet sans en activer un nouveau
@@ -334,7 +334,7 @@ async function showStartScreen() {
     let permission = await getPermissionStatus();
     if (permission === "denied") {
         // refus : l'utilisateur devra utiliser la barre de recherche ou débloquer la localisation
-        renderBlockedCard();
+        renderBlockedCard(loadGeolocation);
     } else if (permission === "unavailable") {
         // navigateur sans géolocalisation (ex: Safari) : le bouton de la carte Bienvenue ne pourrait pas fonctionner
         alert("Géolocalisation indisponible. Veuillez utiliser la barre de recherche");

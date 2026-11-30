@@ -4,6 +4,27 @@ import { clearMainContent } from "./clear.js";
 import { getLocalDateTime } from "../utils.js";
 
 // == Création des cartes d'état ==
+// création d'une liste d'étapes numérotées (utilisé par createStateCard)
+function createStepItem(step, index) {
+    let stateStepItem = document.createElement("li");
+    stateStepItem.className = "state-step";
+
+    let stateStepNumber = document.createElement("span");
+    stateStepNumber.className = "state-step-number";
+    stateStepNumber.setAttribute("aria-hidden", "true");
+    stateStepNumber.textContent = index + 1;
+    stateStepItem.appendChild(stateStepNumber);
+
+    let stateStepText = document.createElement("span");
+    stateStepText.className = "state-step-text";
+    stateStepText.textContent = step;
+    stateStepItem.appendChild(stateStepText);
+
+    return stateStepItem;
+};
+
+
+// = création de la carte =
 function createStateCard(stateParameters) {
     // Créer la carte
     let stateCard = document.createElement("div");
@@ -30,6 +51,24 @@ function createStateCard(stateParameters) {
     stateCardText.className = "state-card-text";
     stateCardText.textContent = stateParameters["stateText"];
     stateCard.appendChild(stateCardText);
+
+    // création d'une liste d'étapes numérotées, uniquement si stateSteps est présent
+    if (stateParameters["stateSteps"]) {
+        let stateStepsList = document.createElement("ol");
+        stateStepsList.className = "state-steps";
+        for (let i = 0; i < stateParameters["stateSteps"].length; i++) {
+            stateStepsList.appendChild(createStepItem(stateParameters["stateSteps"][i], i));
+        };
+        stateCard.appendChild(stateStepsList);
+    };
+
+    // paragraphe secondaire optionnel (ex: note en bas de carte), uniquement si stateNote est présent
+    if (stateParameters["stateNote"]) {
+        let stateCardNote = document.createElement("p");
+        stateCardNote.className = "state-card-note";
+        stateCardNote.textContent = stateParameters["stateNote"];
+        stateCard.appendChild(stateCardNote);
+    };
 
     // création d'un bouton uniquement si stateButtonText est présent
     if (stateParameters["stateButtonText"]) {
@@ -132,7 +171,7 @@ export function renderWelcomeCard(onActivate) {
 
 
 // == Etat : Localisation bloquée (denied) ==
-export function renderBlockedCard() {
+export function renderBlockedCard(onRetry) {
     // vider le contenu existant
     clearMainContent();
 
@@ -142,10 +181,23 @@ export function renderBlockedCard() {
         "stateRole" : "status",
         "stateIcon" : "assets/icons/static/geolocation-off.svg",
         "stateTitle" : "Localisation désactivée",
-        "stateText" : "Autorisez la localisation depuis la barre d'adresse du navigateur, ou recherchez une ville pour afficher la météo.",
+        "stateText" : "Votre navigateur n'a pas accès à votre position. \n Pour la réactiver :",
+            "stateSteps" : [
+                "Activez la localisation dans les réglages de votre appareil.",
+                "Autorisez MétéoSpot dans les paramètres de votre navigateur (menu du navigateur, puis Paramètres du site).",
+            ],
+        "stateNote" : "Si vous ne souhaitez pas utiliser votre position, vous pouvez utiliser la barre de recherche.",
+        "stateButtonText" : "C'est fait, réessayer",
     };
 
     let blockedCard = createStateCard(stateParameters);
+
+    // relance la demande de géolocalisation au clic (onRetry = loadGeolocation)
+    // si l'utilisateur a bien réactivé la permission entre-temps, la météo de sa position s'affiche directement
+    const RETRY_BUTTON = blockedCard.querySelector(".state-button");
+    RETRY_BUTTON.addEventListener("click", () => {
+        onRetry();
+    });
 
     // Insertion de la carte d'état
     let target = document.querySelector(".current-weather");

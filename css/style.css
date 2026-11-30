@@ -776,6 +776,54 @@ header{
     background-color: rgba(26, 26, 24, 0.04);
 }
 
+.state-steps{
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.state-step{
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.state-step-number{
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: var(--pastille);
+    font-family: var(--font-family-titles);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-md);
+    line-height: 26px;
+    text-align: center;
+    color: var(--text-primary);
+}
+
+.state-step-text{
+    text-align: left;
+    font-family: var(--font-family-secondary);
+    font-size: var(--font-size-md);
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+.state-card-note{
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.state-card-note + .state-button{
+    margin-top: var(--spacing-gap);
+}
+
 /* == SQUELETTE DE CHARGEMENT == */
 @keyframes sk-pulse {
     0%, 100% { opacity: 1; }
