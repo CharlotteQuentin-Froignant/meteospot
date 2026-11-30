@@ -98,7 +98,7 @@ export function renderSolarBow(data, weatherCard) {
     currentTime.setAttribute("x", "170");
     currentTime.setAttribute("y", "90");
     currentTime.setAttribute("text-anchor", "middle");
-    currentTime.textContent = currentDateTime["time"];
+    currentTime.textContent = "MAJ " + currentDateTime["time"];
     solarBow.appendChild(currentTime);
 
     let currentDate = document.createElementNS(SVG_NS, "text");
