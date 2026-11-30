@@ -1,6 +1,6 @@
 # Design system de MétéoSpot
 
-Ce document décrit entièrement le design tel qu'il est implémenté aujourd'hui pour une utilisation sur mobile (mise à jour du 28 novembre 2026).
+Ce document décrit entièrement le design tel qu'il est implémenté à l'heure actuelle pour une utilisation sur mobile (mise à jour du 30 novembre 2026).
 
 
 ## Principes
@@ -17,11 +17,12 @@ Aucune ressource externe n'est chargée : les polices et les icônes sont héber
 |---|---|---|
 | `--text-primary` | `#1A1A18` | titres, valeurs importantes |
 | `--text-secondary` | `#5F5E5A` | texte courant, libellés |
-| `--text-other` | `#9B9A92` | texte désactivé (bouton d'état inactif) |
+| `--text-other` | `#9B9A92` | définie, non utilisée pour l'instant dans le CSS |
 | `--surface` | `#FFFFFF` | fond direct de la recherche, des cartes d'état et de la fenêtre légale ; repli de la carte des 4 jours ; 30 % du mélange de fond de la courbe horaire |
 | `--neutral-base` | `#F8F9F9` | repli direct de la courbe horaire ; forcé (pas un repli) sur la courbe du squelette de chargement ; ~55 % du mélange de fond de la carte des 4 jours ; bas du dégradé de page (`--page-bg` et fond de `body`) |
-| `--pastille` | `#F0F1F3` | définie, non utilisée pour l'instant dans le CSS |
-| `--line` | `rgba(26, 26, 24, 0.12)` | séparateurs (sous les onglets, infos secondaires, pied de page, en-tête de la fenêtre légale), bordure du bouton d'état désactivé |
+| `--pastille` | `#F0F1F3` | fond des pastilles numérotées des étapes dans les cartes d'état (`.state-step-number`) |
+| `--disabled-bg` | `#DCDDE0` | fond et bordure du bouton d'état désactivé |
+| `--line` | `rgba(26, 26, 24, 0.12)` | séparateurs (sous les onglets, infos secondaires, pied de page, en-tête de la fenêtre légale) |
 | `--line-soft` | `rgba(26, 26, 24, 0.08)` | séparateurs discrets (lignes des 4 jours) |
 | `--button-border` | `rgba(26, 26, 24, 0.5)` | bordure des boutons d'état |
 | `--sun` | `#FFC233` | soleil et halo de l'arc solaire de jour (`.sun`, `.halo`) |
@@ -87,8 +88,8 @@ L'échelle est générique (par taille, pas par usage), sur une base de 16px :
 | Variable | Valeur | Usage principal |
 |---|---|---|
 | `--font-size-xs` | 0.75rem (12px) | légende de la courbe horaire (`.curve-caption`) uniquement |
-| `--font-size-sm` | 0.875rem (14px) | onglets, slogan, libellés, pied de page |
-| `--font-size-md` | 1rem (16px) | recherche, texte courant, boutons, valeur min. du jour |
+| `--font-size-sm` | 0.875rem (14px) | onglets, slogan, libellés, notes des cartes d'état, pied de page |
+| `--font-size-md` | 1rem (16px) | recherche, texte courant, boutons, étapes des cartes d'état (numéro et texte), valeur min. du jour |
 | `--font-size-lg` | 1.125rem (18px) | valeurs secondaires, maximum du jour |
 | `--font-size-xl` | 1.375rem (22px) | titre du pied de page, titre de la fenêtre légale |
 | `--font-size-xxl` | 1.75rem (28px) | titre de l'application, nom de ville, titres de prévisions, titres de cartes d'état |
@@ -99,16 +100,16 @@ La température principale, l'icône météo principale et les valeurs secondair
 - icône : `clamp(96px, 34vw, 132px)` ;
 - valeurs secondaires (humidité/pluie/vent) : `clamp(var(--font-size-lg), 5.5vw, var(--font-size-xl))`.
 
-Quelques textes en SVG restent écrits en dur plutôt que de reprendre les tokens ci-dessus. Dans l'arc solaire : 11px pour les libellés de lever/coucher et l'heure courante (`.solar-bow-text`, dont héritent `.sunrise-text`, `.sunset-text` et `.current-label`, qui n'ont pas de taille propre), 0.5rem pour le texte « zzz » de nuit. Dans la courbe des 24 heures (un composant différent) : 12px pour les heures, le texte de pluie et le libellé de nuit (`.curve-hour`, `.curve-rain-text`, `.curve-night-label`), 16px pour la température affichée sur la courbe (`.curve-temp`).
+Quelques textes en SVG restent écrits en dur plutôt que de reprendre les tokens ci-dessus. Dans l'arc solaire : 11px pour les libellés de lever/coucher et l'heure courante, 0.5rem pour le texte « zzz » de nuit. Dans la courbe des 24 heures: 12px pour les heures, le texte de pluie et le libellé de nuit, 16px pour la température affichée sur la courbe .
 
-Les onglets et le nom du jour utilisent `text-transform: capitalize`. La description météo (`.main-weather`), elle, ne met en majuscule que sa première lettre, via `::first-letter { text-transform: uppercase; }` — ce n'est pas un `capitalize`.
+Les onglets et le nom du jour utilisent `text-transform: capitalize`. La description météo (`.main-weather`), elle, ne met en majuscule que sa première lettre, via `::first-letter { text-transform: uppercase; }`.
 
 ## Espacements, rayons et ombres
 
 | Variable | Valeur | Usage |
 |---|---|---|
 | `--spacing-page` | 16px | marges latérales de page |
-| `--spacing-gap` | 12px | sous les onglets, entre un titre de section (`<h2>`) et la carte qui suit |
+| `--spacing-gap` | 12px | sous les onglets, entre un titre de section (`<h2>`) et la carte qui suit, au-dessus du bouton d'état quand il suit une note |
 | `--spacing-block` | 28px | espace courant entre blocs |
 | `--spacing-section` | 36px | entre météo actuelle, 24 heures et 4 jours |
 
@@ -121,9 +122,7 @@ Les onglets et le nom du jour utilisent `text-transform: capitalize`. La descrip
 
 Les boutons d'état et le champ de recherche partagent le même rayon de contrôle (14px) : le bouton n'est plus en forme de pilule, et la recherche est moins arrondie qu'auparavant.
 
-Les bordures ne font pas toutes 1px : `.state-button` a une bordure de 1.5px, et le soulignement de l'onglet actif fait 2px. Aucune carte n'a de bordure (seulement une ombre) ; le reste des bordures, là où il y en a (séparateurs), fait bien 1px.
-
-Les espaces en-tête→recherche et recherche→onglets utilisent `--spacing-block` (28px), pas `--spacing-gap` : seul l'espace sous les onglets, et celui entre un titre de section et sa carte, utilisent `--spacing-gap`.
+Les espaces en-tête→recherche et recherche→onglets utilisent `--spacing-block` (28px), pas `--spacing-gap` : seuls l'espace sous les onglets, celui entre un titre de section et sa carte, et celui entre une note et le bouton d'une carte d'état utilisent `--spacing-gap`.
 
 Les cartes et les contrôles portent une ombre douce :
 
@@ -144,9 +143,14 @@ Les cartes et les contrôles portent une ombre douce :
 
 **Prévisions horaires.** La courbe des 24 heures vit dans une carte (`.hourly-curve`, `--radius-card`, `--shadow-card`) dont le fond mélange `--temp-bg` à 70 % et `--surface` à 30 % via `color-mix()` (repli : `--neutral-base` uni pour les navigateurs qui ne le supportent pas).
 
-**Prévisions sur 4 jours.** Chaque jour occupe une ligne, en grille `40px / minmax(104px,2.8fr) / minmax(0,1.3fr) / minmax(0,2.1fr)` (icône+nom, icône+températures, pluie, vent), dans une carte (`.next-days-card`, repli `--surface`) dont le fond mélange, via `color-mix()`, `--temp-bg` et `--neutral-base` écrits respectivement à 50 % et 60 % dans le CSS (soit 110 %, normalisé par le navigateur à environ 45 % / 55 %). Les jours sont séparés par un simple filet `--line-soft`, sans carte individuelle par jour. Les icônes de jour font 28 px, celles de pluie et de vent 22 px (24 px et 20 px respectivement sous 349 px de large).
+**Prévisions sur 4 jours.** Chaque jour occupe une ligne, en grille `40px / minmax(104px,2.8fr) / minmax(0,1.3fr) / minmax(0,2.1fr)` (icône+nom, icône+températures, pluie, vent), dans une carte (`.next-days-card`, repli `--surface`) dont le fond mélange, via `color-mix()`, `--temp-bg` et `--neutral-base` écrits respectivement à 50 % et 60 % dans le CSS. Les jours sont séparés par un simple filet `--line-soft`, sans carte individuelle par jour. Les icônes de jour font 28 px, celles de pluie et de vent 22 px (24 px et 20 px respectivement sous 349 px de large).
 
-**Cartes d'état.** Fond `--surface`, `--radius-state` (20px), `--shadow-card`. Le titre est en Newsreader 600 (`--font-size-xxl`), le texte en Manrope 500 (`--font-size-md`). Le bouton n'est plus coloré selon le rôle de la carte : bordure `--button-border` uniforme, désactivé en `--line` / `--text-other`.
+**Cartes d'état.** Fond `--surface`, `--radius-state` (20px), `--shadow-card`. Le titre est en Newsreader 600 (`--font-size-xxl`), le texte en Manrope 500 (`--font-size-md`). Le bouton n'est plus coloré selon le rôle de la carte : bordure `--button-border` uniforme, désactivé, il prend un fond et une bordure `--disabled-bg`, avec un texte en `--text-primary` et le curseur `not-allowed`.
+
+Une carte d'état peut aussi contenir :
+
+- une liste d'étapes numérotées (`.state-steps`), sans puces, qui occupe toute la largeur de la carte, avec 12px entre deux étapes. Chaque étape (`.state-step`) aligne en haut une pastille ronde de 26 × 26 px (`.state-step-number` : fond `--pastille`, chiffre en Newsreader 600, `--font-size-md`, `--text-primary`, qui ne rétrécit pas) et un texte à 12px de la pastille (`.state-step-text` : Manrope, `--font-size-md`, `--text-primary`, interligne 1.5, aligné à gauche) ;
+- une note (`.state-card-note`) en `--font-size-sm`, `--text-secondary`, centrée. Quand le bouton suit directement la note, il est décalé de `--spacing-gap` (12px).
 
 | État | Rôle ARIA |
 |---|---|
@@ -165,7 +169,7 @@ Sur la carte Météo Indisponible, le bloc « dernières données connues » est
 
 Le projet compte 12 icônes animées, utilisées dans la carte météo principale. Ce sont des SVG autonomes (`viewBox="0 0 64 64"`), pilotés par des variables CSS définies dans chaque fichier (`--wi-ink`, `--wi-soft`, `--wi-sun`, `--wi-water`, `--wi-moon`, `--wi-shade`, avec des valeurs de repli). Chacune contient sa propre règle `prefers-reduced-motion: reduce` qui coupe les animations ; cette règle doit se trouver dans le SVG lui-même, puisqu'il est chargé via `<img>` et que le CSS de la page ne s'y applique pas.
 
-Les 17 icônes statiques servent aux prévisions, aux états, à la recherche, à la goutte, au vent et à la géolocalisation. Dans les prévisions sur 4 jours, elles font 28 px (jour) et 22 px (pluie, vent) ; la loupe de recherche fait 18 px. Les icônes ne changent pas de couleur selon la température : le CSS n'y touche pas.
+Les 17 icônes statiques servent aux prévisions, aux états, à la recherche, à la goutte, au vent et à la géolocalisation. Dans les prévisions sur 4 jours, elles font 28 px (jour) et 22 px (pluie, vent) ; la loupe de recherche fait 18 px. Les icônes ne changent pas de couleur selon la température.
 
 Une icône qui porte une information a un `alt` descriptif, une icône décorative a `alt=""`. Elles ont été dessinées par itérations avec Claude, dans un style inspiré de Skycons.
 

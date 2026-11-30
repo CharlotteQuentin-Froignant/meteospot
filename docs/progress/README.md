@@ -59,7 +59,8 @@ Par rapport au design-system, la date a également été ajoutée et l'heure d'a
 Lors de ce ticket, la recherche et l'affichage de la météo via les coordonnées gps ont été mises en place. Un bouton provisoire a été mis en place pour activer la demande de permission du navigateur, dont le rendu visuel sera traité au ticket 12.
 
 ## Ticket #11 - Gestion d'état : erreur d'API
-Lorsqu'un problème réseau arrive ou que l'API n'est pas disponible, l'application affiche une carte d'état spécifique expliquant le problème à l'utilisateur et lui laisse la possibilité de relancer la requête. L'affichage de cet état a été vérifié sur un galaxy S23 réel et en simulation iPhone SE 2016 avec l'extension MOBILE FIRST. ![Carte d'état « Météo indisponible » avec bouton Réessayer](7_app_T11-erreur-API.png)
+Lorsqu'un problème réseau arrive ou que l'API n'est pas disponible, l'application affiche une carte d'état spécifique expliquant le problème à l'utilisateur et lui laisse la possibilité de relancer la requête. L'affichage de cet état a été vérifié sur un galaxy S23 réel et en simulation iPhone SE 2016 avec l'extension MOBILE FIRST.
+![Carte d'état « Météo indisponible » avec bouton Réessayer](7_app_T11-erreur-API.png)
 
 La maquette présentée dans le fichier [process.md](../design/process.md) montre le rendu visuel attendu quand une erreur réseau / API se produit et que l'utilisateur n'a pas de recherche enregistrée. Le rendu actuel a été effectué après une requête réussie, laissant ainsi apparaître l'onglet de la dernière ville affichée.
 
@@ -157,7 +158,8 @@ La mise en place de ce ticket permet d'afficher au chargement les onglets des vi
 
 
 ## Ticket #24 - Pied de page et informations légales
-Lors de ce ticket, les éléments du pied de page ont été mis en place. Pour faciliter l'utilisation, les informations légales sont disponibles sous la forme d'une dialogsheet qui se superpose à l'écran d'origine. ![Pied de page et fenêtre des informations légales](11_app_T24-footer.png)
+Lors de ce ticket, les éléments du pied de page ont été mis en place. Pour faciliter l'utilisation, les informations légales sont disponibles sous la forme d'une dialogsheet qui se superpose à l'écran d'origine.
+![Pied de page et fenêtre des informations légales](11_app_T24-footer.png)
 
 
 ## Mise à jour du set d'icônes
