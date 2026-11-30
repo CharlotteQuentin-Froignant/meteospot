@@ -158,9 +158,13 @@ export function renderWelcomeCard(onActivate) {
     let welcomeCard = createStateCard(stateParameters);
 
     // Ouvrir la fenêtre des permission du navigateur au clic
+    // le bouton est désactivé pendant la localisation pour montrer que le clic est pris en compte
+    // si la localisation échoue, la carte est recréée avec un bouton actif
     const PERMISSION_BUTTON = welcomeCard.querySelector(".state-button");
     PERMISSION_BUTTON.addEventListener("click", (event) =>{
         event.preventDefault();
+        PERMISSION_BUTTON.disabled = true;
+        PERMISSION_BUTTON.textContent = "Localisation en cours ...";
         onActivate();
     });
 
@@ -181,11 +185,11 @@ export function renderBlockedCard(onRetry) {
         "stateRole" : "status",
         "stateIcon" : "assets/icons/static/geolocation-off.svg",
         "stateTitle" : "Localisation désactivée",
-        "stateText" : "Votre navigateur n'a pas accès à votre position. \n Pour la réactiver :",
-            "stateSteps" : [
-                "Activez la localisation dans les réglages de votre appareil.",
-                "Autorisez MétéoSpot dans les paramètres de votre navigateur (menu du navigateur, puis Paramètres du site).",
-            ],
+        "stateText" : "Votre navigateur n'a pas accès à votre position. Pour la réactiver :",
+        "stateSteps" : [
+            "Activez la localisation dans les réglages de votre appareil.",
+            "Réinitialisez les autorisations de MétéoSpot dans les paramètres de votre navigateur.",
+        ],
         "stateNote" : "Si vous ne souhaitez pas utiliser votre position, vous pouvez utiliser la barre de recherche.",
         "stateButtonText" : "C'est fait, réessayer",
     };
@@ -193,9 +197,13 @@ export function renderBlockedCard(onRetry) {
     let blockedCard = createStateCard(stateParameters);
 
     // relance la demande de géolocalisation au clic (onRetry = loadGeolocation)
+    // le bouton est désactivé pendant la localisation pour montrer que le clic est pris en compte
+    // si la localisation échoue, la carte est recréée avec un bouton actif
     // si l'utilisateur a bien réactivé la permission entre-temps, la météo de sa position s'affiche directement
     const RETRY_BUTTON = blockedCard.querySelector(".state-button");
     RETRY_BUTTON.addEventListener("click", () => {
+        RETRY_BUTTON.disabled = true;
+        RETRY_BUTTON.textContent = "Localisation en cours ...";
         onRetry();
     });
 
@@ -218,7 +226,7 @@ export function renderLoadingSkeleton() {
     let statusText = document.createElement("p");
     statusText.className = "loading-text";
     statusText.setAttribute("role", "status");
-    statusText.textContent = "Chargement en cours, la météo s'affiche dans un instant …";
+    statusText.textContent = "Chargement en cours, la météo s'affiche dans un instant ...";
     skeletonWrapper.appendChild(statusText);
 
     let weatherCard = document.createElement("div");

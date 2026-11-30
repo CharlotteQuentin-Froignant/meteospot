@@ -137,7 +137,7 @@ function showRequestError(error) {
     // message personnalisé si la ville n'est pas trouvée pour que l'utilisateur comprenne l'erreur
     if (error.message === "CITY_NOT_FOUND") {
         // délai avant l'affichage de l'alerte pour laisser le temps au navigateur de retirer la carte de chargement
-        setTimeout( () => alert(" La ville recherchée est introuvable, veuillez vérifier l'orthographe"), 50);
+        setTimeout( () => alert("La ville recherchée est introuvable, veuillez vérifier l'orthographe"), 50);
     } else {
         console.log("Erreur: ", error.name, error.message);
         // création de la carte d'état, lancement de la dernière requête avec désactivation du bouton de relance
@@ -209,7 +209,7 @@ async function handleTabClick(townName) {
 
 // = Supprimer un onglet =
 // supprime la ville du localStorage et l'onglet correspondant
-// la suppresion d'un onglet affiche les données de la première ville du localStorage
+// la suppression d'un onglet affiche les données de la première ville du localStorage
 // la suppression du dernier onglet, affiche la première ville restante, ou la carte selon la permission
 async function deleteTownTab(townName) {
     removeFromLocalStorage(townName);
@@ -285,7 +285,7 @@ function handleGeolocationError(error) {
 
         // Délai dépassé
         case 3:
-            alert("Délai dépassé. Veuillez réessayer");
+            alert("La position n'a pas été trouvée à temps. Veuillez réessayer ou utiliser la barre de recherche");
             break;
 
         default:
@@ -375,7 +375,7 @@ searchBar.addEventListener("submit", async (getCityName) => {
     getCityName.preventDefault();
     let cityName = (searchInput.value).toLowerCase().trim();
     if (cityName === "") {
-        alert(" Aucune ville recherchée, veuillez indiquer une ville dans la barre de recherche");
+        alert("Aucune ville recherchée, veuillez indiquer une ville dans la barre de recherche");
     } else {
         try {
             // récupération et affichage des données du bloc météo actuelle

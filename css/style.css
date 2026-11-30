@@ -92,6 +92,7 @@
     --surface: #FFFFFF;
     --neutral-base: #F8F9F9;
     --pastille: #F0F1F3;
+    --disabled-bg: #DCDDE0;
     --sun: #FFC233;
     --error: #B70B0B;
     --error-soft: #F8E7E7;
@@ -767,8 +768,9 @@ header{
 }
 
 .state-button:disabled{
-    border-color: var(--line);
-    color: var(--text-other);
+    border-color: var(--disabled-bg);
+    background-color: var(--disabled-bg);
+    color: var(--text-primary);
     cursor: not-allowed;
 }
 
